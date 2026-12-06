@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Weather Forecast Dashboard</title>
+  <title>AI Weather Monitor & Forecast Dashboard</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Plotly.js CDN for interactive forecasting charts -->
+  <!-- Plotly.js CDN -->
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-6">
@@ -18,12 +18,38 @@
         <span>🌤️</span> AI Weather Monitor & Forecast Dashboard
       </h1>
       <div class="flex gap-2">
-        <input type="text" id="cityInput" value="Pune" class="flex-1 border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="text" id="cityInput" value="Pune" placeholder="Enter city name..." class="flex-1 border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
         <button onclick="updateDashboard()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Search</button>
       </div>
     </div>
 
-    <!-- 4 Forecasting Charts Section (2x2 Grid) -->
+    <!-- Normal Data: Current Weather Cards -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <div class="mb-4 bg-blue-50 p-4 rounded-lg border border-blue-100">
+        <h2 id="cityName" class="text-xl font-bold text-blue-900">Pune</h2>
+        <p id="countryName" class="text-sm text-blue-600">India</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Temperature</p>
+          <p id="tempVal" class="text-2xl font-bold text-slate-800 mt-1">27.8 °C</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Humidity</p>
+          <p id="humidityVal" class="text-2xl font-bold text-slate-800 mt-1">42 %</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Rainfall</p>
+          <p id="rainVal" class="text-2xl font-bold text-slate-800 mt-1">0 mm</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Wind Speed</p>
+          <p id="windVal" class="text-2xl font-bold text-slate-800 mt-1">2.6 km/h</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Interactive Forecasting Graphs (2x2 Grid) -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- 1. Temperature Forecast -->
       <div class="bg-white rounded-xl shadow-md p-4">
@@ -43,10 +69,71 @@
       </div>
     </div>
 
+    <!-- 2 Data Tables Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Table 1: Hourly Forecast Breakdown -->
+      <div class="bg-white rounded-xl shadow-md p-6 overflow-x-auto">
+        <h3 class="font-bold text-slate-700 mb-4">Hourly Forecast Breakdown</h3>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b text-sm text-slate-500">
+              <th class="pb-2">Time</th>
+              <th class="pb-2">Temp (°C)</th>
+              <th class="pb-2">Rainfall (mm)</th>
+              <th class="pb-2">Wind (km/h)</th>
+            </tr>
+          </thead>
+          <tbody id="hourlyTableBody" class="text-sm divide-y">
+            <tr><td class="py-2">Dec 6, 18:00</td><td>27.2</td><td>0</td><td>2.7</td></tr>
+            <tr><td class="py-2">Dec 7, 00:00</td><td>22.5</td><td>0</td><td>4.3</td></tr>
+            <tr><td class="py-2">Dec 7, 06:00</td><td>19.4</td><td>0</td><td>0.8</td></tr>
+            <tr><td class="py-2">Dec 7, 12:00</td><td>28.8</td><td>0</td><td>8.6</td></tr>
+            <tr><td class="py-2">Dec 7, 18:00</td><td>30.6</td><td>0</td><td>7.7</td></tr>
+            <tr><td class="py-2">Dec 8, 00:00</td><td>23.0</td><td>0</td><td>3.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table 2: Weather Screening Risk Summary -->
+      <div class="bg-white rounded-xl shadow-md p-6 overflow-x-auto">
+        <h3 class="font-bold text-slate-700 mb-4">Weather Screening Risk Metrics</h3>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b text-sm text-slate-500">
+              <th class="pb-2">Risk Category</th>
+              <th class="pb-2">Forecast Hours</th>
+              <th class="pb-2">Screening Status</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm divide-y">
+            <tr>
+              <td class="py-2 font-medium">LOW Risk</td>
+              <td>53 hrs</td>
+              <td><span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">Optimal / Safe</span></td>
+            </tr>
+            <tr>
+              <td class="py-2 font-medium">MODERATE Risk</td>
+              <td>0 hrs</td>
+              <td><span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs font-semibold">None Detected</span></td>
+            </tr>
+            <tr>
+              <td class="py-2 font-medium">HIGH Risk</td>
+              <td>0 hrs</td>
+              <td><span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs font-semibold">None Detected</span></td>
+            </tr>
+            <tr>
+              <td class="py-2 font-medium">Precipitation Alert</td>
+              <td>0 hrs</td>
+              <td><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold">Dry Conditions</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    // Timeline labels matching your forecast range
     const timeLabels = [
       '2026-12-06 18:00', '2026-12-06 20:00', '2026-12-06 22:00', 
       '2026-12-07 00:00', '2026-12-07 02:00', '2026-12-07 04:00', 
@@ -59,15 +146,11 @@
       '2026-12-08 18:00', '2026-12-08 20:00', '2026-12-08 22:00'
     ];
 
+    let tempValues = [27.2, 25.4, 23.5, 22.5, 21.6, 20.2, 19.4, 21.6, 24.2, 28.8, 31.2, 31.8, 30.6, 27.4, 25.3, 23.0, 21.0, 19.9, 19.5, 21.4, 24.3, 27.4, 31.3, 32.7, 31.2, 27.8, 24.4];
+    let rainValues = new Array(27).fill(0);
+    let windValues = [2.7, 0.5, 1.5, 4.3, 2.7, 1.2, 0.8, 3.8, 6.4, 8.6, 6.6, 6.5, 7.7, 5.6, 1.0, 3.6, 2.3, 0.3, 1.8, 3.3, 3.5, 5.0, 6.2, 7.9, 4.0, 7.4, 3.1];
+
     // 1. Temperature Forecast Chart
-    const tempTrace = {
-      x: timeLabels,
-      y: [27.2, 25.4, 23.5, 22.5, 21.6, 20.2, 19.4, 21.6, 24.2, 28.8, 31.2, 31.8, 30.6, 27.4, 25.3, 23.0, 21.0, 19.9, 19.5, 21.4, 24.3, 27.4, 31.3, 32.7, 31.2, 27.8, 24.4],
-      type: 'scatter',
-      mode: 'lines+markers',
-      line: { color: '#6366f1', width: 2 },
-      marker: { size: 6 }
-    };
     const tempLayout = {
       title: 'Temperature Forecast - Pune',
       xaxis: { title: 'Time' },
@@ -76,51 +159,50 @@
       paper_bgcolor: '#f8fafc',
       plot_bgcolor: '#f8fafc'
     };
-    Plotly.newPlot('tempChart', [tempTrace], tempLayout, {responsive: true});
+    Plotly.newPlot('tempChart', [{
+      x: timeLabels,
+      y: tempValues,
+      type: 'scatter',
+      mode: 'lines+markers',
+      line: { color: '#6366f1', width: 2 },
+      marker: { size: 6 }
+    }], tempLayout, {responsive: true});
 
     // 2. Hourly Rainfall Forecast Chart
-    const rainTrace = {
-      x: timeLabels,
-      y: new Array(27).fill(0),
-      type: 'scatter',
-      mode: 'lines',
-      line: { color: '#6366f1', width: 2 }
-    };
     const rainLayout = {
       title: 'Hourly Rainfall Forecast',
-      xaxis: { title: 'time' },
-      yaxis: { title: 'rainfall', range: [-1, 1] },
+      xaxis: { title: 'Time' },
+      yaxis: { title: 'Rainfall (mm)', range: [-1, 1] },
       margin: { t: 40, r: 20, b: 40, l: 50 },
       paper_bgcolor: '#f8fafc',
       plot_bgcolor: '#f8fafc'
     };
-    Plotly.newPlot('rainChart', [rainTrace], rainLayout, {responsive: true});
-
-    // 3. Wind Speed Forecast Chart
-    const windTrace = {
+    Plotly.newPlot('rainChart', [{
       x: timeLabels,
-      y: [2.7, 0.5, 1.5, 4.3, 2.7, 1.2, 0.8, 3.8, 6.4, 8.6, 6.6, 6.5, 7.7, 5.6, 1.0, 3.6, 2.3, 0.3, 1.8, 3.3, 3.5, 5.0, 6.2, 7.9, 4.0, 7.4, 3.1],
+      y: rainValues,
       type: 'scatter',
       mode: 'lines',
       line: { color: '#6366f1', width: 2 }
-    };
+    }], rainLayout, {responsive: true});
+
+    // 3. Wind Speed Forecast Chart
     const windLayout = {
       title: 'Wind Speed Forecast',
-      xaxis: { title: 'time' },
-      yaxis: { title: 'wind_speed', range: [0, 9] },
+      xaxis: { title: 'Time' },
+      yaxis: { title: 'Wind Speed (km/h)', range: [0, 9] },
       margin: { t: 40, r: 20, b: 40, l: 50 },
       paper_bgcolor: '#f8fafc',
       plot_bgcolor: '#f8fafc'
     };
-    Plotly.newPlot('windChart', [windTrace], windLayout, {responsive: true});
+    Plotly.newPlot('windChart', [{
+      x: timeLabels,
+      y: windValues,
+      type: 'scatter',
+      mode: 'lines',
+      line: { color: '#6366f1', width: 2 }
+    }], windLayout, {responsive: true});
 
     // 4. Weather Screening Risk Distribution Chart
-    const riskData = [{
-      x: ['LOW'],
-      y: [53],
-      type: 'bar',
-      marker: { color: '#6366f1' }
-    }];
     const riskLayout = {
       title: 'Weather Screening Risk Distribution',
       xaxis: { title: 'Risk' },
@@ -129,13 +211,78 @@
       paper_bgcolor: '#f8fafc',
       plot_bgcolor: '#f8fafc'
     };
-    Plotly.newPlot('riskChart', riskData, riskLayout, {responsive: true});
+    Plotly.newPlot('riskChart', [{
+      x: ['LOW'],
+      y: [53],
+      type: 'bar',
+      marker: { color: '#6366f1' }
+    }], riskLayout, {responsive: true});
 
-    function updateDashboard() {
-      const city = document.getElementById('cityInput').value;
-      const formatted = city.charAt(0).toUpperCase() + city.slice(1);
-      tempLayout.title = `Temperature Forecast - ${formatted}`;
-      Plotly.react('tempChart', [tempTrace], tempLayout);
+    // Fetch real weather data using Open-Meteo free API when searching a city
+    async function updateDashboard() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return;
+
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+        const geoData = await geoRes.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+          alert('City not found. Please check the spelling.');
+          return;
+        }
+
+        const loc = geoData.results[0];
+        document.getElementById('cityName').innerText = loc.name;
+        document.getElementById('countryName').innerText = loc.country || '';
+
+        const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}¤t=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&hourly=temperature_2m,precipitation,wind_speed_10m&forecast_days=3`);
+        const weatherData = await weatherRes.json();
+
+        // Update Top Normal Data Cards
+        document.getElementById('tempVal').innerText = `${weatherData.current.temperature_2m} °C`;
+        document.getElementById('humidityVal').innerText = `${weatherData.current.relative_humidity_2m} %`;
+        document.getElementById('rainVal').innerText = `${weatherData.current.precipitation} mm`;
+        document.getElementById('windVal').innerText = `${weatherData.current.wind_speed_10m} km/h`;
+
+        // Slice next 54 hours for forecasting
+        const times = weatherData.hourly.time.slice(0, 54);
+        const temps = weatherData.hourly.temperature_2m.slice(0, 54);
+        const rains = weatherData.hourly.precipitation.slice(0, 54);
+        const winds = weatherData.hourly.wind_speed_10m.slice(0, 54);
+
+        // Update Graphs
+        tempLayout.title = `Temperature Forecast - ${loc.name}`;
+        Plotly.react('tempChart', [{ x: times, y: temps, type: 'scatter', mode: 'lines+markers', line: { color: '#6366f1', width: 2 }, marker: { size: 5 } }], tempLayout);
+
+        const maxRain = Math.max(...rains, 1);
+        rainLayout.yaxis.range = [rains.every(v => v === 0) ? -1 : 0, maxRain];
+        Plotly.react('rainChart', [{ x: times, y: rains, type: 'scatter', mode: 'lines', line: { color: '#6366f1', width: 2 } }], rainLayout);
+
+        windLayout.yaxis.range = [0, Math.max(...winds, 9) + 1];
+        Plotly.react('windChart', [{ x: times, y: winds, type: 'scatter', mode: 'lines', line: { color: '#6366f1', width: 2 } }], windLayout);
+
+        // Calculate Risk Distribution
+        let low = 0, mod = 0, high = 0;
+        for (let i = 0; i < times.length; i++) {
+          if (rains[i] > 5 || winds[i] > 30 || temps[i] > 38) high++;
+          else if (rains[i] > 0.5 || winds[i] > 18 || temps[i] > 34) mod++;
+          else low++;
+        }
+        Plotly.react('riskChart', [{ x: ['LOW', 'MODERATE', 'HIGH'], y: [low, mod, high], type: 'bar', marker: { color: ['#6366f1', '#f59e0b', '#ef4444'] } }], riskLayout);
+
+        // Update Table 1 with 6-hour intervals
+        const tbody = document.getElementById('hourlyTableBody');
+        tbody.innerHTML = '';
+        for (let i = 0; i < 36; i += 6) {
+          const formattedTime = times[i].replace('T', ' ');
+          tbody.innerHTML += `<tr><td class="py-2">${formattedTime}</td><td>${temps[i]}</td><td>${rains[i]}</td><td>${winds[i]}</td></tr>`;
+        }
+
+      } catch (err) {
+        console.error(err);
+        alert('Error fetching weather forecast data.');
+      }
     }
   </script>
 </body>
